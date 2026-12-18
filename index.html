@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC车间 · 1-12月看板</title>
+  <title>HVAC车间 · 1-12月看板 · 12月最新</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -214,11 +214,11 @@
   <div class="dashboard">
     <!-- Header -->
     <div class="header">
-      <div class="header-title"><h1>HVAC车间 · 1-12月看板</h1></div>
+      <div class="header-title"><h1>HVAC车间 · 12月最新看板</h1></div>
       <div class="header-stats">
-        <div class="stat-item"><span class="stat-label">📆 11月累计不良</span><span class="stat-value red" id="kpiBad">--</span></div>
-        <div class="stat-item"><span class="stat-label">📦 11月累计产量</span><span class="stat-value blue" id="kpiOutput">--</span></div>
-        <div class="stat-item"><span class="stat-label">📊 11月良品率</span><span class="stat-value green" id="kpiYield">--</span></div>
+        <div class="stat-item"><span class="stat-label">📆 12月累计不良</span><span class="stat-value red" id="kpiBad">--</span></div>
+        <div class="stat-item"><span class="stat-label">📦 12月累计产量</span><span class="stat-value blue" id="kpiOutput">--</span></div>
+        <div class="stat-item"><span class="stat-label">📊 12月良品率</span><span class="stat-value green" id="kpiYield">--</span></div>
         <div class="stat-item"><span class="stat-label">🎯 目标</span><span class="stat-value cyan">98%</span></div>
       </div>
       <div class="datetime" id="datetime"></div>
@@ -226,15 +226,15 @@
 
     <!-- Row 2 -->
     <div class="row-main">
-      <div class="panel"><div class="panel-header"><span class="panel-title">📈 月度良品率趋势 (1–12月 )</span></div><div class="panel-body"><div class="chart-container"><canvas id="trendChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">📈 月度良品率趋势 (1–12月 F7)</span></div><div class="panel-body"><div class="chart-container"><canvas id="trendChart"></canvas></div></div></div>
       <div class="panel"><div class="panel-header"><span class="panel-title">📊 各产品月度良品率对比 (1–12月 RTY)</span></div><div class="panel-body"><div class="chart-container"><canvas id="productTrendChart"></canvas></div></div></div>
-      <div class="panel"><div class="panel-header"><span class="panel-title">🏭 11月各产品良品率</span></div><div class="panel-body"><div class="chart-container"><canvas id="novemberProductChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">🏭 12月各产品良品率</span></div><div class="panel-body"><div class="chart-container"><canvas id="decemberProductChart"></canvas></div></div></div>
     </div>
 
     <!-- Row 3 -->
     <div class="row-bottom">
-      <div class="panel"><div class="panel-header"><span class="panel-title">🧩 11月不良 · 工序分布</span></div><div class="panel-body"><div class="chart-container"><canvas id="stationChart"></canvas></div></div></div>
-      <div class="panel"><div class="panel-header"><span class="panel-title">⚠️ TOP失效模式 (11月)</span></div><div class="panel-body"><div class="chart-container"><canvas id="defectChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">🧩 12月不良 · 工序分布</span></div><div class="panel-body"><div class="chart-container"><canvas id="stationChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">⚠️ TOP失效模式 (12月)</span></div><div class="panel-body"><div class="chart-container"><canvas id="defectChart"></canvas></div></div></div>
 
       <div class="panel">
         <div class="panel-header"><span class="panel-title">📋 月度明细 & AI建议</span></div>
@@ -252,10 +252,10 @@
 
   <script>
     // ================================================================
-    // 1. 核心数据 (从新Excel提取, 1-12月)
+    // 1. 核心数据 (从新Excel提取, 1-12月) — 已按最新表格校准12月
     // ================================================================
 
-    // 各产品RTY数据 (1-12月, 直接使用Sheet1原始RTY值, 不做额外计算)
+    // 各产品RTY数据 (1-12月, 直接使用Sheet1原始RTY值)
     const rtyData = {
       'T客户': [0.9918340480804916, 0.9971683873720136, 0.9970267211615074, 0.9869827374801955, 0.9861061841001132, 0.9925697390293058, 0.9876299500150285, 0.9888326735495313, 0.9913, 0.9914, 0.9872938536045386, 0.9876999999999999],
       'W04': [0.9918073924665858, 0.9972699154056952, 0.9920581071989236, 0.9797129198473281, 0.9892838426279603, 0.9830180728326573, 0.9608295009092748, 0.9609941226335122, 0.8809999999999999, 0.9741, 0.9976, 0.9899],
@@ -265,14 +265,14 @@
     const prodNames = ['T客户', 'W04', 'D01'];
     const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
-    // 各月生产数 (空调箱总数量, 新Excel Sheet1)
+    // 各月生产数 (空调箱总数量, 新Excel Sheet1) — 12月确认: T客户 20299, W04 12629, D01 3934
     const monthlyProd = {
       'T客户': [24251, 23440, 33887, 29034, 27409, 28102, 32082, 31576, 10608, 25545, 36135, 20299],
       'W04': [20575, 16786, 22295, 20960, 20944, 20960, 14847, 17695, 2611, 5739, 19538, 12629],
       'D01': [6637, 363, 12705, 13166, 12725, 13354, 8094, 5187, 4501, 6497, 3860, 3934]
     };
 
-    // 各月工序不良明细 (从新Excel各月sheet提取, 1-12月)
+    // 各月工序不良明细 — 12月已按最新表格填入（T客户气检/拍照空值按0处理）
     const stationDataByMonth = {
       '1月': {
         'T客户': { '装配': 0, '气检': 4, '电检': 179, '拍照': 3, 'GP12': 12 },
@@ -339,46 +339,43 @@
     const stationLabels = ['装配', '气检', '电检', '拍照', 'GP12'];
 
     // ================================================================
-    // 2. 计算11月各产品不良数、良品数、良品率
+    // 2. 计算12月各产品不良数、良品数、良品率
     // ================================================================
-    const novData = stationDataByMonth['11月'];
-    const novBad = {};
-    const novGood = {};
+    const decData = stationDataByMonth['12月'];
+    const decBad = {};
+    const decGood = {};
     let totalBad = 0;
     let totalProd = 0;
 
     for (const p of prodNames) {
       let bad = 0;
       for (const s of stationLabels) {
-        bad += novData[p][s] || 0;
+        bad += decData[p][s] || 0;
       }
-      novBad[p] = bad;
-      novGood[p] = monthlyProd[p][10] - bad;
+      decBad[p] = bad;
+      decGood[p] = monthlyProd[p][11] - bad;
       totalBad += bad;
-      totalProd += monthlyProd[p][10];
+      totalProd += monthlyProd[p][11];
     }
 
-    const novRTY = {};
+    const decRTY = {};
     for (const p of prodNames) {
-      novRTY[p] = novGood[p] / monthlyProd[p][10];
+      decRTY[p] = decGood[p] / monthlyProd[p][11];
     }
 
     const stationValues = stationLabels.map(s => {
       let sum = 0;
-      for (const p of prodNames) sum += (novData[p][s] || 0);
+      for (const p of prodNames) sum += (decData[p][s] || 0);
       return sum;
     });
 
     // ================================================================
-    // 3. 月度F7良品率 (直接使用各月sheet的F7 = 各工序良品率连乘)
-    //    不做额外计算, 直接按公式 F7 = F2*F3*F4*F5*F6 逐月计算
+    // 3. 月度F7良品率 (按各月sheet的F7 = 各工序良品率连乘)
     // ================================================================
     function calcF7ForMonth(monthName) {
       const monthData = stationDataByMonth[monthName];
-      const total = prodNames.reduce((sum, p) => {
-        const idx = months.indexOf(monthName);
-        return sum + monthlyProd[p][idx];
-      }, 0);
+      const idx = months.indexOf(monthName);
+      const total = prodNames.reduce((sum, p) => sum + monthlyProd[p][idx], 0);
       if (!total) return 0;
       let f7 = 1;
       for (const s of stationLabels) {
@@ -393,12 +390,12 @@
     const monthlyYield = months.map(m => calcF7ForMonth(m));
 
     // ================================================================
-    // 4. KPI (11月)
+    // 4. KPI (12月)
     // ================================================================
-    const yield11 = 1 - totalBad / totalProd;
+    const yield12 = 1 - totalBad / totalProd;
     document.getElementById('kpiBad').textContent = totalBad.toLocaleString();
     document.getElementById('kpiOutput').textContent = totalProd.toLocaleString();
-    document.getElementById('kpiYield').textContent = (yield11 * 100).toFixed(2) + '%';
+    document.getElementById('kpiYield').textContent = (yield12 * 100).toFixed(2) + '%';
 
     // ================================================================
     // 5. 时间
@@ -480,14 +477,14 @@
       }
     });
 
-    // 6.3 11月各产品良品率 (基于工序不良累加)
-    new Chart(document.getElementById('novemberProductChart').getContext('2d'), {
+    // 6.3 12月各产品良品率 (基于工序不良累加)
+    new Chart(document.getElementById('decemberProductChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: prodNames,
         datasets: [{
           label: '良品率 (%)',
-          data: prodNames.map(p => +(novRTY[p] * 100).toFixed(2)),
+          data: prodNames.map(p => +(decRTY[p] * 100).toFixed(2)),
           backgroundColor: ['#f8717166', '#60a5fa66', '#4ade8066'],
           borderColor: ['#f87171', '#60a5fa', '#4ade80'],
           borderWidth: 2, borderRadius: 4,
@@ -503,7 +500,7 @@
       }
     });
 
-    // 6.4 11月工序分布 (饼图)
+    // 6.4 12月工序分布 (饼图)
     new Chart(document.getElementById('stationChart').getContext('2d'), {
       type: 'doughnut',
       data: {
@@ -520,7 +517,7 @@
       }
     });
 
-    // 6.5 TOP失效模式 (按工序汇总，横向条形图) - 11月
+    // 6.5 TOP失效模式 (按工序汇总，横向条形图) - 12月
     const stationSorted = stationLabels
       .map((label, idx) => ({ label, value: stationValues[idx] }))
       .filter(d => d.value > 0)
