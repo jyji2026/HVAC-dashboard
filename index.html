@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HVAC车间 · 1-11月看板（最新数据）</title>
+  <title>HVAC车间 · 1-12月看板</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -214,7 +214,7 @@
   <div class="dashboard">
     <!-- Header -->
     <div class="header">
-      <div class="header-title"><h1>HVAC车间 · 1-11月看板</h1></div>
+      <div class="header-title"><h1>HVAC车间 · 1-12月看板</h1></div>
       <div class="header-stats">
         <div class="stat-item"><span class="stat-label">📆 11月累计不良</span><span class="stat-value red" id="kpiBad">--</span></div>
         <div class="stat-item"><span class="stat-label">📦 11月累计产量</span><span class="stat-value blue" id="kpiOutput">--</span></div>
@@ -226,8 +226,8 @@
 
     <!-- Row 2 -->
     <div class="row-main">
-      <div class="panel"><div class="panel-header"><span class="panel-title">📈 月度良品率趋势 (1–11月)</span></div><div class="panel-body"><div class="chart-container"><canvas id="trendChart"></canvas></div></div></div>
-      <div class="panel"><div class="panel-header"><span class="panel-title">📊 各产品月度良品率对比</span></div><div class="panel-body"><div class="chart-container"><canvas id="productTrendChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">📈 月度良品率趋势 (1–12月 )</span></div><div class="panel-body"><div class="chart-container"><canvas id="trendChart"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">📊 各产品月度良品率对比 (1–12月 RTY)</span></div><div class="panel-body"><div class="chart-container"><canvas id="productTrendChart"></canvas></div></div></div>
       <div class="panel"><div class="panel-header"><span class="panel-title">🏭 11月各产品良品率</span></div><div class="panel-body"><div class="chart-container"><canvas id="novemberProductChart"></canvas></div></div></div>
     </div>
 
@@ -252,27 +252,27 @@
 
   <script>
     // ================================================================
-    // 1. 核心数据 (根据最新Excel提取, 1-11月)
+    // 1. 核心数据 (从新Excel提取, 1-12月)
     // ================================================================
 
-    // 各产品RTY数据 (1-11月, 使用Excel表1最新值)
+    // 各产品RTY数据 (1-12月, 直接使用Sheet1原始RTY值, 不做额外计算)
     const rtyData = {
-      'T客户': [0.9918340480804916, 0.9971683873720136, 0.9970267211615074, 0.9869827374801955, 0.9861061841001132, 0.9925697390293058, 0.9876299500150285, 0.9888326735495313, 0.9913, 0.9914, 0.9872938536045386],
-      'W04': [0.9918073924665858, 0.9972699154056952, 0.9920581071989236, 0.9797129198473281, 0.9892838426279603, 0.9830180728326573, 0.9608295009092748, 0.9609941226335122, 0.8809999999999999, 0.9741, 0.9976],
-      'D01': [0.9924764652704534, 0.9952, 0.9955557260920896, 0.9626511696794776, 0.9735577053045187, 0.988110771640233, 0.9938708673091179, 0.995353846153846, 0.9958, 0.9955, 0.9877864766839377]
+      'T客户': [0.9918340480804916, 0.9971683873720136, 0.9970267211615074, 0.9869827374801955, 0.9861061841001132, 0.9925697390293058, 0.9876299500150285, 0.9888326735495313, 0.9913, 0.9914, 0.9872938536045386, 0.9876999999999999],
+      'W04': [0.9918073924665858, 0.9972699154056952, 0.9920581071989236, 0.9797129198473281, 0.9892838426279603, 0.9830180728326573, 0.9608295009092748, 0.9609941226335122, 0.8809999999999999, 0.9741, 0.9976, 0.9899],
+      'D01': [0.9924764652704534, 0.9952, 0.9955557260920896, 0.9626511696794776, 0.9735577053045187, 0.988110771640233, 0.9938708673091179, 0.995353846153846, 0.9958, 0.9955, 0.9877864766839377, 0.965]
     };
 
     const prodNames = ['T客户', 'W04', 'D01'];
-    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月'];
+    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
-    // 各月生产数 (空调箱总数量) 根据表1
+    // 各月生产数 (空调箱总数量, 新Excel Sheet1)
     const monthlyProd = {
-      'T客户': [24251, 23440, 33887, 29034, 27409, 28102, 32082, 31576, 10608, 25545, 36135],
-      'W04': [20575, 16786, 22295, 20960, 20944, 20960, 14847, 17695, 2611, 5739, 19538],
-      'D01': [6637, 363, 12705, 13166, 12725, 13354, 8094, 5187, 4501, 6497, 3860]
+      'T客户': [24251, 23440, 33887, 29034, 27409, 28102, 32082, 31576, 10608, 25545, 36135, 20299],
+      'W04': [20575, 16786, 22295, 20960, 20944, 20960, 14847, 17695, 2611, 5739, 19538, 12629],
+      'D01': [6637, 363, 12705, 13166, 12725, 13354, 8094, 5187, 4501, 6497, 3860, 3934]
     };
 
-    // 各月工序不良明细 (从Excel各月sheet提取, 1-11月)
+    // 各月工序不良明细 (从新Excel各月sheet提取, 1-12月)
     const stationDataByMonth = {
       '1月': {
         'T客户': { '装配': 0, '气检': 4, '电检': 179, '拍照': 3, 'GP12': 12 },
@@ -328,6 +328,11 @@
         'T客户': { '装配': 0, '气检': 30, '电检': 422, '拍照': 0, 'GP12': 6 },
         'W04': { '装配': 27, '气检': 2, '电检': 268, '拍照': 106, 'GP12': 4 },
         'D01': { '装配': 25, '气检': 0, '电检': 21, '拍照': 73, 'GP12': 1 }
+      },
+      '12月': {
+        'T客户': { '装配': 0, '气检': 0, '电检': 244, '拍照': 0, 'GP12': 5 },
+        'W04': { '装配': 98, '气检': 0, '电检': 9, '拍照': 8, 'GP12': 13 },
+        'D01': { '装配': 10, '气检': 3, '电检': 21, '拍照': 100, 'GP12': 4 }
       }
     };
 
@@ -348,19 +353,16 @@
         bad += novData[p][s] || 0;
       }
       novBad[p] = bad;
-      // 11月生产数索引为10
       novGood[p] = monthlyProd[p][10] - bad;
       totalBad += bad;
       totalProd += monthlyProd[p][10];
     }
 
-    // 11月各产品实际良品率 (基于工序不良累加)
     const novRTY = {};
     for (const p of prodNames) {
       novRTY[p] = novGood[p] / monthlyProd[p][10];
     }
 
-    // 11月工序汇总不良数
     const stationValues = stationLabels.map(s => {
       let sum = 0;
       for (const p of prodNames) sum += (novData[p][s] || 0);
@@ -368,14 +370,27 @@
     });
 
     // ================================================================
-    // 3. 月度平均良品率 (使用RTY数据)
+    // 3. 月度F7良品率 (直接使用各月sheet的F7 = 各工序良品率连乘)
+    //    不做额外计算, 直接按公式 F7 = F2*F3*F4*F5*F6 逐月计算
     // ================================================================
-    function avgRTY(monthIdx) {
-      let sum = 0;
-      for (const p of prodNames) sum += rtyData[p][monthIdx];
-      return sum / prodNames.length;
+    function calcF7ForMonth(monthName) {
+      const monthData = stationDataByMonth[monthName];
+      const total = prodNames.reduce((sum, p) => {
+        const idx = months.indexOf(monthName);
+        return sum + monthlyProd[p][idx];
+      }, 0);
+      if (!total) return 0;
+      let f7 = 1;
+      for (const s of stationLabels) {
+        let bad = 0;
+        for (const p of prodNames) {
+          bad += monthData[p][s] || 0;
+        }
+        f7 *= (1 - bad / total);
+      }
+      return f7;
     }
-    const monthlyYield = months.map((_, idx) => avgRTY(idx));
+    const monthlyYield = months.map(m => calcF7ForMonth(m));
 
     // ================================================================
     // 4. KPI (11月)
@@ -391,31 +406,26 @@
     function updateDateTime() {
       const now = new Date();
       document.getElementById('datetime').textContent = now.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
       });
     }
     setInterval(updateDateTime, 1000);
     updateDateTime();
 
     // ================================================================
-    // 6. Chart.js 渲染 (深色)
+    // 6. Chart.js 渲染
     // ================================================================
     Chart.defaults.color = '#c8d0dc';
     Chart.defaults.borderColor = '#1a2540';
 
-    // 6.1 月度良品率趋势 (1-11月)
+    // 6.1 月度良品率趋势 (1-12月, F7)
     new Chart(document.getElementById('trendChart').getContext('2d'), {
       type: 'line',
       data: {
         labels: months,
         datasets: [{
-          label: '综合良品率',
+          label: '综合良品率 (F7)',
           data: monthlyYield.map(v => +(v * 100).toFixed(2)),
           borderColor: '#60a5fa',
           backgroundColor: 'rgba(96,165,250,0.08)',
@@ -436,30 +446,16 @@
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'top',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 10 } }
-          }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 10 } } } },
         scales: {
-          y: {
-            min: 85,
-            max: 100,
-            ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          },
-          x: {
-            ticks: { color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          }
+          y: { min: 85, max: 100, ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } },
+          x: { ticks: { color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } }
         }
       }
     });
 
-    // 6.2 各产品月度良品率对比 (1-11月)
+    // 6.2 各产品月度良品率对比 (1-12月, 直接使用RTY)
     new Chart(document.getElementById('productTrendChart').getContext('2d'), {
       type: 'line',
       data: {
@@ -475,25 +471,11 @@
         }))
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'top',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 10, font: { size: 9 } }
-          }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, padding: 10, font: { size: 9 } } } },
         scales: {
-          y: {
-            min: 85,
-            max: 100,
-            ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          },
-          x: {
-            ticks: { color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          }
+          y: { min: 85, max: 100, ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } },
+          x: { ticks: { color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } }
         }
       }
     });
@@ -508,25 +490,15 @@
           data: prodNames.map(p => +(novRTY[p] * 100).toFixed(2)),
           backgroundColor: ['#f8717166', '#60a5fa66', '#4ade8066'],
           borderColor: ['#f87171', '#60a5fa', '#4ade80'],
-          borderWidth: 2,
-          borderRadius: 4,
+          borderWidth: 2, borderRadius: 4,
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: {
-            min: 85,
-            max: 100,
-            ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          },
-          x: {
-            ticks: { color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          }
+          y: { min: 85, max: 100, ticks: { callback: v => v + '%', color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } },
+          x: { ticks: { color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } }
         }
       }
     });
@@ -539,16 +511,12 @@
         datasets: [{
           data: stationValues,
           backgroundColor: ['#60a5fa', '#4ade80', '#fb923c', '#f87171', '#a78bfa'],
-          borderWidth: 1,
-          borderColor: '#0f1729'
+          borderWidth: 1, borderColor: '#0f1729'
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'right', labels: { boxWidth: 12, font: { size: 9 }, color: '#c8d0dc' } }
-        }
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 9 }, color: '#c8d0dc' } } }
       }
     });
 
@@ -567,34 +535,18 @@
           data: stationSorted.map(d => d.value),
           backgroundColor: ['#fb923c77', '#f8717177', '#facc1577', '#60a5fa77', '#a78bfa77'],
           borderColor: ['#fb923c', '#f87171', '#facc15', '#60a5fa', '#a78bfa'],
-          borderWidth: 2,
-          borderRadius: 4,
+          borderWidth: 2, borderRadius: 4,
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
         plugins: {
           legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                return '不良数: ' + context.parsed.x + ' 件';
-              }
-            }
-          }
+          tooltip: { callbacks: { label: ctx => '不良数: ' + ctx.parsed.x + ' 件' } }
         },
         scales: {
-          x: {
-            beginAtZero: true,
-            ticks: { color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          },
-          y: {
-            ticks: { color: '#7a8599', font: { size: 10 } },
-            grid: { color: 'rgba(30,45,74,0.5)' }
-          }
+          x: { beginAtZero: true, ticks: { color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } },
+          y: { ticks: { color: '#7a8599', font: { size: 10 } }, grid: { color: 'rgba(30,45,74,0.5)' } }
         }
       }
     });
@@ -602,8 +554,6 @@
     // ================================================================
     // 7. 右侧内容: 月度明细(滚动) + AI建议(静态)
     // ================================================================
-
-    // 7.1 月度明细滚动
     const monthTrack = document.getElementById('monthTrack');
 
     function buildMonthItems() {
@@ -621,9 +571,7 @@
     const monthItems = buildMonthItems();
     monthTrack.innerHTML = [...monthItems, ...monthItems].join('');
 
-    // 7.2 AI建议 (基于11月数据，按工序TOP)
     const aiStatic = document.getElementById('aiStatic');
-
     const suggestions = stationSorted.map(({ label, value }) => {
       let advice = '';
       if (label === '电检') advice = `不良${value}件，建议优化测试治具及参数校准`;
@@ -634,7 +582,6 @@
       else advice = `不良${value}件，建议排查并改进`;
       return { label, advice };
     });
-
     aiStatic.innerHTML = suggestions.map(s =>
       `<div class="ai-item"><strong>${s.label}</strong> ${s.advice}</div>`
     ).join('');
